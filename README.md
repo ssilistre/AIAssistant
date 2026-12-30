@@ -1,42 +1,33 @@
-# Image Captioning and Face Detection with Voice Commands
+# AIAssistant
 
-This project integrates image captioning, face detection, and voice command recognition. It utilizes Salesforce's BLIP (Bootstrapped Language Image Pretraining) model for generating image captions, OpenCV for face detection, and Python's `speech_recognition` library for voice command processing.
+AIAssistant uses OpenCV to draw red boxes around faces in a live webcam feed. Salesforce's [BLIP model](https://huggingface.co/Salesforce/blip-image-captioning-large) runs on the CPU and periodically prints a description of the scene in the terminal.
 
-## Installation
+## Run
 
-Before using the project, the following Python packages need to be installed:
+You'll need Python 3, a desktop display, a webcam and a microphone. The [SpeechRecognition](https://pypi.org/project/SpeechRecognition/) audio extra installs PyAudio, which may require PortAudio development files on Linux and macOS.
 
-- `torch`
-- `transformers`
-- `opencv-python`
-- `speech_recognition`
-
-You can install these packages using the following pip command:
+The first run downloads the model unless it's already cached. **Voice recognition sends recorded audio to Google for Turkish transcription (`tr-TR`) and requires an internet connection.**
 
 ```bash
-pip install torch transformers opencv-python speech_recognition
+python -m pip install torch transformers pillow opencv-python "SpeechRecognition[audio]"
+python main.py
 ```
 
-## Usage
-To run the program, execute the main Python file (<file_name>.py):
+Press **q** in the **Camera** window to quit.
 
-```bash
-python <file_name>.py
-```
-The program captures images from the camera, detects faces, and generates captions for the images. It can also recognize and respond to specific voice commands.
+## Turkish voice commands
 
-## Voice Commands
-The program can recognize the following voice commands:
+| Phrase | What happens |
+| --- | --- |
+| `ne görüyorsun` | Prints the latest caption or a message while waiting for the first one. |
+| `merhaba` | Prints a greeting. |
+| `kamera durumu` | Always says the camera is active, without checking it. |
+| `yardım et` | Prints a partial list of commands. |
+| `chrome aç` | Prints a message without launching Chrome. |
+| `programı kapat` | Stops voice input. The camera window stays open. |
 
-"Hello": Makes the program greet.
-"Camera status": Provides information about the camera's status.
-"Help": Lists available commands.
-"Close program": Shuts down the program.
-"Open Chrome": Starts Google Chrome (requires additional functionality).
-"What do you see": Displays the caption of the image.
+Voice input can also stop if no speech starts within five seconds.
 
 ## License
-This project is licensed under the MIT License.
 
-
-This Markdown content provides a comprehensive guide for your README file, covering installation, usage, voice commands, and licensing information for your project.
+[GNU General Public License v3.0](LICENSE)
