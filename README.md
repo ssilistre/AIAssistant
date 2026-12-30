@@ -1,32 +1,46 @@
 # AIAssistant
 
-AIAssistant uses OpenCV to draw red boxes around faces in a live webcam feed. Salesforce's [BLIP model](https://huggingface.co/Salesforce/blip-image-captioning-large) runs on the CPU and periodically prints a description of the scene in the terminal.
+AIAssistant draws red boxes around faces in a webcam feed and prints scene descriptions in the terminal. Ask **“Ne görüyorsun?”** in Turkish to see the latest description again.
 
-## Run
+[Run the demo](#run-the-demo) · [Turkish voice commands](#turkish-voice-commands)
 
-You'll need Python 3, a desktop display, a webcam and a microphone. The [SpeechRecognition](https://pypi.org/project/SpeechRecognition/) audio extra installs PyAudio, which may require PortAudio development files on Linux and macOS.
+## Run the demo
 
-The first run downloads the model unless it's already cached. **Voice recognition sends recorded audio to Google for Turkish transcription (`tr-TR`) and requires an internet connection.**
+You'll need Python 3, a desktop display, a webcam and a microphone. The [SpeechRecognition](https://pypi.org/project/SpeechRecognition/) audio extra installs PyAudio, which may need PortAudio development files on Linux and macOS.
+
+**The microphone starts automatically.** Voice recognition sends recorded speech to Google for Turkish transcription (`tr-TR`) and requires an internet connection. Image captioning runs on the CPU using Salesforce's [BLIP model](https://huggingface.co/Salesforce/blip-image-captioning-large). The first run downloads the model unless it's already cached.
 
 ```bash
 python -m pip install torch transformers pillow opencv-python "SpeechRecognition[audio]"
 python main.py
 ```
 
-Press **q** in the **Camera** window to quit.
+Keep the terminal visible next to the **Camera** window. OpenCV marks faces in the live feed. When you see `Dinleniyor...`, say `ne görüyorsun`. If you ask before BLIP finishes the first caption, you'll see this exchange.
+
+```text
+Dinleniyor...
+Algılanan: ne görüyorsun
+İlk açıklama bekleniyor.
+```
+
+Watch for a line starting with `Caption:`. The next time you ask, the assistant prints that stored description. The [caption loop](main.py) waits five seconds between passes, so the description can lag behind the video.
+
+**To quit, press `q` in the Camera window.** The spoken quit command only stops the microphone listener.
 
 ## Turkish voice commands
 
-| Phrase | What happens |
-| --- | --- |
-| `ne görüyorsun` | Prints the latest caption or a message while waiting for the first one. |
-| `merhaba` | Prints a greeting. |
-| `kamera durumu` | Always says the camera is active, without checking it. |
-| `yardım et` | Prints a partial list of commands. |
-| `chrome aç` | Prints a message without launching Chrome. |
-| `programı kapat` | Stops voice input. The camera window stays open. |
+All replies appear in the terminal. The listener checks for these phrases in the recognized text.
 
-Voice input can also stop if no speech starts within five seconds.
+| Say | What happens |
+| --- | --- |
+| `ne görüyorsun` | Prints the latest caption, or `İlk açıklama bekleniyor.` while waiting for the first one. |
+| `merhaba` | Prints `Merhaba, nasıl yardımcı olabilirim?` |
+| `kamera durumu` | Always prints `Kamera şu anda aktif.` without checking the camera. |
+| `yardım et` | Lists four commands, omitting `chrome aç` and `ne görüyorsun`. |
+| `chrome aç` | Prints `Chrome başlatılıyor...` without launching a browser. |
+| `programı kapat` | Stops voice input. The camera and caption loop keep running. |
+
+**If voice input stops**, the listener may have timed out. It waits up to five seconds for speech to start and records up to five seconds per phrase. An uncaught start timeout ends the listening thread. Press `q` in **Camera** and run `python main.py` again to restart it.
 
 ## License
 
