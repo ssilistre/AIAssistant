@@ -45,9 +45,7 @@ class ImageCaptioning:
             print("Chrome başlatılıyor...")
             #func.open_chrome()
         elif "ne görüyorsun" in command.lower():
-            #cv2.imwrite('son_cerceve.jpg', self.last_frame)
-            #print("Çerçeve kaydedildi.")
-            #func.chat_with_openai("Gördüğü Şey:"+self.caption)
+            print(self.caption or "İlk açıklama bekleniyor.")
         else:
             print("Tanınmayan komut: " + command)
 
